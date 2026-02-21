@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Star, Zap, Info } from "lucide-react";
+import { ShoppingCart, Star, Zap, ArrowUpRight } from "lucide-react";
 import { Product } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
 
@@ -18,57 +18,72 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="product-card group relative bg-slate-800/20 border border-white/5 rounded-3xl overflow-hidden hover:bg-slate-800/40 hover:border-blue-500/20 transition-all duration-700 flex flex-col h-full">
-      <div className="relative aspect-square overflow-hidden p-8 bg-white/5 flex items-center justify-center group-hover:scale-105 transition-transform duration-700">
-        <div className="absolute top-4 left-4 z-10 bg-blue-600/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-blue-500/20 text-blue-400 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5">
-          <Zap size={10} className="fill-current" /> Teknologi Masa Depan
+    <div className="group relative flex flex-col bg-slate-900 border border-white/5 rounded-[2.5rem] overflow-hidden transition-all duration-700 hover:border-blue-500/30 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)] hover:-translate-y-2">
+      {/* Container Gambar Gaya Galeri Premium */}
+      <div className="relative aspect-square overflow-hidden bg-slate-950">
+        {/* Lencana Kategori Melayang */}
+        <div className="absolute top-6 left-6 z-20">
+          <span className="px-4 py-2 bg-slate-950/60 backdrop-blur-xl border border-white/10 rounded-2xl text-[9px] font-black uppercase tracking-[0.3em] text-blue-400 italic">
+            {product.category}
+          </span>
         </div>
+
+        {/* Ikon Detail Dinamis */}
+        <Link 
+          href={`/product/${product.id}`}
+          className="absolute top-6 right-6 z-20 p-4 bg-white/10 backdrop-blur-xl border border-white/10 rounded-2xl text-white opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0 hover:bg-blue-600 hover:border-blue-500 shadow-2xl"
+        >
+          <ArrowUpRight size={20} />
+        </Link>
+
+        {/* Foto Produk Full-Bleed */}
         <Image 
           src={product.image} 
           alt={product.title} 
-          width={250}
-          height={250}
-          className="max-h-full max-w-full object-contain mix-blend-screen drop-shadow-2xl group-hover:rotate-3 transition-transform duration-700"
+          width={600}
+          height={600}
+          className="w-full h-full object-cover transition-all duration-[1.5s] ease-out group-hover:scale-110 group-hover:rotate-1"
         />
-        <div className="absolute inset-0 bg-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+        
+        {/* Overlay Gradasi Pro - Membuat transisi gambar ke konten lebih halus */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-black/20 opacity-80" />
+        
+        {/* Efek Cahaya Tepi (Inner Glow) */}
+        <div className="absolute inset-0 border-[12px] border-slate-900/0 group-hover:border-blue-600/5 transition-all duration-700" />
       </div>
 
-      <div className="p-6 flex flex-col flex-grow">
-        <h3 className="text-xl font-black text-white italic tracking-tighter uppercase leading-tight line-clamp-1 group-hover:text-blue-500 transition-colors mb-4">
-          {product.title}
-        </h3>
-
-        <div className="flex items-center gap-2 mb-6">
-          <div className="flex text-blue-500">
+      {/* Konten Detail dengan Tipografi yang Diperhalus */}
+      <div className="p-10 pt-8 flex flex-col flex-grow relative bg-slate-900">
+        <div className="flex items-center gap-3 mb-6 opacity-40 group-hover:opacity-100 transition-opacity">
+          <div className="flex gap-1 text-blue-500">
             {[...Array(5)].map((_, i) => (
-              <Star key={i} size={12} className={i < Math.floor(product.rating.rate) ? "fill-current" : "opacity-30"} />
+              <Star key={i} size={12} className={i < Math.floor(product.rating.rate) ? "fill-current" : "opacity-20"} />
             ))}
           </div>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">({product.rating.count} Unit)</span>
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">{product.rating.count} Units</span>
         </div>
 
-        <div className="mt-auto space-y-4">
-          <div>
-            <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1 italic">Harga Vibe</div>
-            <div className="text-2xl font-black text-white tracking-tighter italic">
+        <Link href={`/product/${product.id}`}>
+          <h3 className="text-2xl font-black text-white italic tracking-tighter uppercase leading-[1.1] line-clamp-2 mb-8 group-hover:text-blue-400 transition-colors">
+            {product.title}
+          </h3>
+        </Link>
+
+        {/* Footer Card */}
+        <div className="mt-auto pt-8 border-t border-white/5 flex items-center justify-between">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-slate-600 font-black uppercase tracking-[0.3em] italic mb-1">Base Price</span>
+            <span className="text-2xl font-black text-white italic tracking-tighter group-hover:text-blue-500 transition-colors">
               {formatRupiah(product.price)}
-            </div>
+            </span>
           </div>
-          
-          <div className="flex gap-2">
-            <Link 
-              href={`/product/${product.id}`}
-              className="p-3 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10 hover:border-white/20 transition-all active:scale-95 flex items-center justify-center"
-            >
-              <Info size={18} />
-            </Link>
-            <button 
-              onClick={() => addToCart(product)}
-              className="flex-grow flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white font-black py-3 rounded-xl transition-all active:scale-95 shadow-lg shadow-blue-600/10 uppercase tracking-widest text-[10px]"
-            >
-              <ShoppingCart size={16} /> Beli Sekarang
-            </button>
-          </div>
+
+          <button 
+            onClick={() => addToCart(product)}
+            className="p-5 bg-blue-600 rounded-[1.25rem] text-white transition-all duration-300 hover:bg-blue-500 hover:scale-105 active:scale-95 shadow-xl shadow-blue-600/10"
+          >
+            <ShoppingCart size={22} />
+          </button>
         </div>
       </div>
     </div>

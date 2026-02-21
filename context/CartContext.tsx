@@ -54,7 +54,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { ...product, quantity: 1 }];
     });
-    setIsCartOpen(true); // Buka keranjang otomatis saat tambah produk
   };
 
   const updateQuantity = (id: number, delta: number) => {

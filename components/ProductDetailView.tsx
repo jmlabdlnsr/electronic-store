@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingCart, Star, Zap, Shield, Globe, ArrowLeft, Cpu } from "lucide-react";
+import { ShoppingCart, Star, Zap, Shield, Globe, ArrowLeft, Cpu, Box, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,97 +10,136 @@ import { Product } from "@/lib/api";
 export default function ProductDetailView({ product, recommendations }: { product: Product, recommendations: Product[] }) {
   const { addToCart } = useCart();
 
+  const formatRupiah = (amount: number) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
   return (
-    <div className="min-h-screen pt-40 pb-32 bg-slate-900 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/5 blur-[120px] rounded-full -z-10" />
+    <div className="min-h-screen pt-48 pb-32 bg-slate-950 relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-600/5 blur-[160px] rounded-full -z-10 animate-pulse" />
       
-      <div className="container mx-auto px-6">
-        <Link href="/" className="inline-flex items-center gap-4 text-slate-500 hover:text-white transition-colors uppercase tracking-[0.2em] font-black text-[10px] italic mb-12 group">
-          <ArrowLeft size={16} className="group-hover:-translate-x-2 transition-transform" /> Kembali ke Ekosistem
+      <div className="max-w-6xl mx-auto px-6">
+        <Link href="/" className="inline-flex items-center gap-4 text-slate-500 hover:text-white transition-all uppercase tracking-[0.3em] font-black text-[10px] italic mb-16 group">
+          <div className="p-2 bg-white/5 border border-white/5 rounded-lg group-hover:bg-blue-600 group-hover:border-blue-500 transition-colors">
+            <ArrowLeft size={14} />
+          </div>
+          Kembali ke Ekosistem
         </Link>
 
-        <div className="grid lg:grid-cols-2 gap-20 items-center mb-40">
-          <div className="relative group aspect-square bg-white/5 border border-white/5 rounded-3xl p-16 flex items-center justify-center overflow-hidden hover:border-blue-500/20 transition-all duration-700">
-            <div className="absolute top-8 left-8 z-10 bg-blue-600/20 backdrop-blur-md px-4 py-2 rounded-full border border-blue-500/20 text-blue-400 text-xs font-black uppercase tracking-widest flex items-center gap-2">
-              <Zap size={14} className="fill-current" /> Seri Inti Neural
+        <div className="grid lg:grid-cols-12 gap-16 items-start mb-48">
+          {/* Product Image Section (Col-5) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-40">
+            <div className="relative aspect-square bg-slate-900 border border-white/5 rounded-[2rem] p-8 flex items-center justify-center overflow-hidden shadow-2xl">
+              <div className="absolute top-6 left-6 z-20">
+                <span className="px-4 py-2 bg-blue-600 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] text-white italic">
+                   ID: #{product.id}
+                </span>
+              </div>
+              
+              <Image 
+                src={product.image} 
+                alt={product.title} 
+                width={500}
+                height={500}
+                className="relative z-10 w-full h-full object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.5)] transition-transform duration-700 hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-blue-600/5 via-transparent to-transparent" />
             </div>
-            <Image 
-              src={product.image} 
-              alt={product.title} 
-              width={500}
-              height={500}
-              className="max-h-full max-w-full object-contain mix-blend-screen drop-shadow-2xl group-hover:scale-110 transition-transform duration-700"
-            />
-            <div className="absolute inset-0 bg-blue-600/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+            
+            <div className="grid grid-cols-4 gap-4 mt-6">
+               {[...Array(4)].map((_, i) => (
+                 <div key={i} className="aspect-square bg-slate-900 border border-white/5 rounded-xl opacity-30 hover:opacity-100 hover:border-blue-500/50 transition-all cursor-pointer p-2 flex items-center justify-center">
+                    <Image src={product.image} alt="thumb" width={80} height={80} className="object-contain max-h-full" />
+                 </div>
+               ))}
+            </div>
           </div>
 
-          <div>
-            <div className="text-blue-500 text-xs font-black uppercase tracking-widest mb-6 animate-pulse italic">Detail Eksklusif</div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white italic tracking-tighter uppercase leading-tight mb-8">
+          {/* Product Info Section (Col-7) */}
+          <div className="lg:col-span-7 flex flex-col pt-4">
+            <div className="inline-flex items-center gap-2 text-blue-500 text-[10px] font-black uppercase tracking-[0.4em] mb-6 italic">
+              <Zap size={14} className="fill-current" /> Spesifikasi Premium
+            </div>
+            
+            <h1 className="text-4xl md:text-5xl font-black text-white italic tracking-tighter uppercase leading-[1.1] mb-8">
               {product.title}
             </h1>
 
-            <div className="flex items-center gap-4 mb-10">
-              <div className="flex text-blue-500">
+            <div className="flex items-center gap-6 mb-10 pb-8 border-b border-white/5">
+              <div className="flex gap-1 text-blue-500">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={16} className={i < Math.floor(product.rating.rate) ? "fill-current" : "opacity-30"} />
+                  <Star key={i} size={12} className={i < Math.floor(product.rating.rate) ? "fill-current" : "opacity-20"} />
                 ))}
               </div>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest italic">{product.rating.count} Pengguna Terverifikasi</span>
+              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">{product.rating.count} Verifikasi</span>
+              <div className="h-1 w-1 bg-slate-700 rounded-full" />
+              <span className="text-[10px] font-black text-green-500 uppercase tracking-widest italic">In Stock</span>
             </div>
 
-            <p className="text-slate-400 text-lg md:text-xl font-light leading-relaxed mb-12 italic tracking-wide">
-              {product.description}
-            </p>
-
-            <div className="grid grid-cols-2 gap-8 mb-16 border-y border-white/5 py-12">
-              <div className="flex gap-4 items-center">
-                <div className="p-3 bg-slate-800 rounded-xl text-blue-500"><Shield size={20} /></div>
-                <div>
-                  <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest italic">Perlindungan</div>
-                  <div className="text-white font-bold text-sm tracking-tighter uppercase italic">Garansi 10 Tahun</div>
-                </div>
-              </div>
-              <div className="flex gap-4 items-center">
-                <div className="p-3 bg-slate-800 rounded-xl text-blue-500"><Globe size={20} /></div>
-                <div>
-                  <div className="text-[10px] text-slate-500 font-black uppercase tracking-widest italic">Logistik</div>
-                  <div className="text-white font-bold text-sm tracking-tighter uppercase italic">Pengiriman Global</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-end justify-between gap-8">
+            <div className="space-y-10">
               <div>
-                <div className="text-xs text-slate-500 font-black uppercase tracking-widest mb-2 italic">Harga Investasi</div>
-                <div className="text-5xl font-black text-white tracking-tighter italic">
-                  {new Intl.NumberFormat("id-ID", {
-                    style: "currency",
-                    currency: "IDR",
-                    minimumFractionDigits: 0,
-                  }).format(product.price)}
-                </div>
+                <h4 className="text-[10px] text-slate-500 font-black uppercase tracking-[0.3em] mb-4 italic">Ringkasan Unit</h4>
+                <p className="text-slate-400 text-base md:text-lg font-medium leading-relaxed italic tracking-wide">
+                  {product.description}
+                </p>
               </div>
-              
-              <button 
-                onClick={() => addToCart(product)}
-                className="group flex items-center gap-4 bg-blue-600 hover:bg-blue-700 text-white font-black py-6 px-12 rounded-2xl transition-all hover:scale-105 active:scale-95 shadow-xl shadow-blue-600/20 uppercase tracking-widest text-xs italic"
-              >
-                <ShoppingCart size={24} /> Beli Sekarang
-              </button>
+
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { icon: <Shield size={16} />, label: "Garansi", val: "10 Tahun" },
+                  { icon: <Truck size={16} />, label: "Logistik", val: "Instan" },
+                  { icon: <Box size={16} />, label: "Kondisi", val: "Elite" },
+                ].map((item, i) => (
+                  <div key={i} className="p-5 bg-slate-900 border border-white/5 rounded-2xl group hover:border-blue-500/30 transition-colors">
+                    <div className="text-blue-500 mb-3">{item.icon}</div>
+                    <div className="text-[8px] text-slate-600 font-black uppercase tracking-widest italic mb-1">{item.label}</div>
+                    <div className="text-white font-black text-[10px] uppercase tracking-tighter italic">{item.val}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row md:items-end justify-between gap-10">
+                <div>
+                  <span className="block text-[10px] text-slate-500 font-black uppercase tracking-[0.4em] mb-2 italic">Alokasi Kredit</span>
+                  <div className="text-5xl font-black text-white italic tracking-tighter">
+                    {formatRupiah(product.price)}
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => addToCart(product)}
+                  className="group relative flex items-center justify-center gap-4 bg-blue-600 text-white font-black py-6 px-12 rounded-2xl transition-all hover:bg-blue-500 hover:scale-105 active:scale-95 shadow-xl shadow-blue-600/20 uppercase tracking-[0.2em] text-[10px] italic"
+                >
+                  <ShoppingCart size={20} /> Amankan Perangkat
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="pt-32 border-t border-white/5">
-           <div className="flex items-center justify-between gap-8 mb-16">
+        {/* Recommendations Section */}
+        <div className="pt-40 border-t border-white/5">
+           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
               <div>
-                <div className="text-blue-500 text-[10px] font-black uppercase tracking-widest mb-4 animate-pulse italic">Teknologi Pelengkap</div>
-                <h2 className="text-3xl md:text-4xl font-black text-white italic tracking-tighter uppercase">Perluas Frekuensi Anda.</h2>
+                <div className="text-blue-500 text-[11px] font-black uppercase tracking-[0.4em] mb-4 animate-pulse italic">Sinergi Perangkat</div>
+                <h2 className="text-5xl font-black text-white italic tracking-tighter uppercase leading-[0.9]">
+                  LENGKAPI <br />
+                  <span className="text-slate-700">EKOSISTEM ANDA.</span>
+                </h2>
               </div>
+              
+              <Link href="/catalog" className="group flex items-center gap-4 text-white/50 hover:text-white transition-colors border-b border-white/10 pb-2 hover:border-blue-500">
+                 <span className="text-[10px] font-black uppercase tracking-widest italic">Semua Produk</span>
+                 <ArrowLeft size={16} className="rotate-180 group-hover:translate-x-2 transition-transform" />
+              </Link>
            </div>
            
-           <div className="grid md:grid-cols-3 gap-8">
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
               {recommendations.map(p => (
                 <ProductCard key={p.id} product={p} />
               ))}
