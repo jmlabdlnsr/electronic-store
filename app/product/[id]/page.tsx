@@ -3,6 +3,14 @@ import ProductDetailView from "@/components/ProductDetailView";
 import Link from "next/link";
 import { Metadata } from "next";
 
+// Implementasi SSG: Men-generate parameter rute secara statis saat build time
+export async function generateStaticParams() {
+  const products = await getElectronicsProducts();
+  return products.map((product) => ({
+    id: product.id.toString(),
+  }));
+}
+
 interface Props {
   params: Promise<{ id: string }>;
 }
@@ -29,5 +37,9 @@ export default async function ProductPage({ params }: Props) {
     </div>
   );
 
-  return <ProductDetailView product={product} recommendations={recommendations} />;
+  return (
+    <div className="bg-slate-900 min-h-screen">
+      <ProductDetailView product={product} recommendations={recommendations} />
+    </div>
+  );
 }
